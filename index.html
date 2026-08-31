@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Obsidian Merge Sync</title>
-  <meta name="description" content="A personal-use integration that synchronizes local Obsidian vaults through an app-created Google Drive folder.">
-  <meta property="og:title" content="Obsidian Merge Sync">
-  <meta property="og:description" content="Private sync between local Obsidian vaults and an app-created Google Drive folder.">
+  <title>Obsidian Merge Sync · Technical Reference</title>
+  <meta name="description" content="Technical documentation for a client-side Obsidian synchronization integration built with Google OAuth 2.0, the Drive API, and three-way reconciliation.">
+  <meta property="og:title" content="Obsidian Merge Sync · Technical Reference">
+  <meta property="og:description" content="Architecture, OAuth scope, reconciliation model, and operational diagnostics for an Obsidian–Google Drive software integration.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://cooperhuang.is-a.dev/og.png">
+  <meta property="og:image" content="https://sinkan851014.github.io/obsidian-merge-sync-oauth-site/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Obsidian Merge Sync">
-  <meta name="twitter:description" content="Private sync between local Obsidian vaults and an app-created Google Drive folder.">
-  <meta name="twitter:image" content="https://cooperhuang.is-a.dev/og.png">
+  <meta name="twitter:title" content="Obsidian Merge Sync · Technical Reference">
+  <meta name="twitter:description" content="Architecture and implementation notes for an Obsidian–Google Drive software integration.">
+  <meta name="twitter:image" content="https://sinkan851014.github.io/obsidian-merge-sync-oauth-site/og.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -22,7 +22,9 @@
       <span>Obsidian Merge Sync</span>
     </a>
     <nav aria-label="Primary navigation">
-      <a href="#data-use">Data use</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#reconciliation">Reconciliation</a>
+      <a href="#operations">Operations</a>
       <a href="privacy.html">Privacy</a>
       <a href="terms.html">Terms</a>
     </nav>
@@ -30,55 +32,114 @@
 
   <main>
     <section class="hero shell">
-      <p class="eyebrow">Personal-use integration</p>
-      <h1>Your notes stay between your devices and your Drive.</h1>
-      <p class="lede">Obsidian Merge Sync connects local Obsidian vaults through one folder created by the integration in the account owner's Google Drive.</p>
+      <p class="eyebrow">Software integration technical reference</p>
+      <h1>A client-side Obsidian ↔ Google Drive sync architecture.</h1>
+      <p class="lede">Implementation documentation for an Obsidian plugin that reconciles local Markdown vaults through the Google Drive API without a developer-operated application server.</p>
       <div class="flow" aria-label="Sync flow">
-        <div class="node"><strong>Mac</strong><span>Local vault</span></div>
+        <div class="node"><strong>Obsidian adapter</strong><span>Local vault + baseline</span></div>
         <span class="arrow" aria-hidden="true">↔</span>
-        <div class="node accent"><strong>Google Drive</strong><span>App-created folder</span></div>
+        <div class="node accent"><strong>Google Drive API</strong><span>OAuth 2.0 · drive.file</span></div>
         <span class="arrow" aria-hidden="true">↔</span>
-        <div class="node"><strong>iPhone</strong><span>Local vault</span></div>
+        <div class="node"><strong>Obsidian adapter</strong><span>Second local vault</span></div>
+      </div>
+      <div class="hero-actions">
+        <a class="button primary" href="#architecture">Read the architecture</a>
+        <a class="button" href="https://github.com/sinkan851014/obsidian-merge-sync-oauth-site">Documentation source</a>
       </div>
     </section>
 
-    <section class="panel shell" id="data-use">
+    <section class="panel shell" id="architecture">
       <div>
-        <p class="eyebrow">Narrow access by design</p>
-        <h2>Only the folder used for synchronization</h2>
+        <p class="eyebrow">Architecture boundaries</p>
+        <h2>Local-first state with a narrow Drive capability</h2>
       </div>
       <div class="facts">
         <article>
           <span class="number">01</span>
-          <h3>Limited permission</h3>
-          <p>The integration requests Google's <code>drive.file</code> scope, not access to every file in the account.</p>
+          <h3>OAuth boundary</h3>
+          <p>The client requests Google OAuth 2.0 <code>drive.file</code>. It works only with files and folders created or explicitly opened by the integration.</p>
         </article>
         <article>
           <span class="number">02</span>
-          <h3>No developer server</h3>
-          <p>Note contents and OAuth credentials are not sent to a server operated by the developer.</p>
+          <h3>Client-side runtime</h3>
+          <p>Authorization tokens, the reconciliation baseline, and file operations remain on the device running Obsidian. There is no developer application server.</p>
         </article>
         <article>
           <span class="number">03</span>
-          <h3>User-controlled deletion</h3>
-          <p>Access can be revoked from the Google Account at any time, and synced files can be deleted from Drive by the account owner.</p>
+          <h3>Deterministic state</h3>
+          <p>Each sync compares local state and Drive metadata against the last shared baseline before choosing a download, upload, merge, or no-op action.</p>
         </article>
       </div>
     </section>
 
+    <section class="shell technical" id="reconciliation">
+      <div class="section-heading">
+        <p class="eyebrow">Reconciliation model</p>
+        <h2>Three states, one explicit decision</h2>
+        <p>The integration does not treat modification time as the only source of truth. It maintains the last synchronized state so two independently edited copies can be classified before any write occurs.</p>
+      </div>
+      <div class="code-card" aria-label="Three-way reconciliation model">
+        <div class="code-title"><span></span><span></span><span></span><strong>reconcile.md</strong></div>
+        <pre><code>baseline revision
+├── local snapshot
+└── remote Drive revision
+
+unchanged / uploadNew / downloadNew
+uploadUpdate / downloadUpdate / conflict
+
+Markdown conflict → three-way text merge
+binary conflict   → preserve both copies</code></pre>
+      </div>
+      <div class="tech-grid">
+        <article>
+          <span class="tag">SCAN</span>
+          <h3>Inventory both sides</h3>
+          <p>Enumerate local vault entries and remote file metadata, normalize relative paths, and exclude device-specific configuration directories.</p>
+        </article>
+        <article>
+          <span class="tag">CLASSIFY</span>
+          <h3>Compare to baseline</h3>
+          <p>Use the common synchronized revision to distinguish a one-sided update from simultaneous edits or a genuine deletion.</p>
+        </article>
+        <article>
+          <span class="tag">APPLY</span>
+          <h3>Commit and advance</h3>
+          <p>Apply the selected action, preserve recoverable conflict output, then update the baseline only after the operation succeeds.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel shell api-panel" id="operations">
+      <div class="section-heading compact">
+        <p class="eyebrow">API and operations</p>
+        <h2>An observable sync loop</h2>
+        <p>A dry run exposes intended actions before writes. Persistent reports make failures diagnosable without exposing credentials or note contents.</p>
+      </div>
+      <ol class="sequence">
+        <li><span>1</span><div><strong>Authorize</strong><p>Obtain a user grant for <code>drive.file</code> through Google's installed-app OAuth flow.</p></div></li>
+        <li><span>2</span><div><strong>Discover</strong><p>Create or locate the app-managed sync folder, then read the remote metadata needed for comparison.</p></div></li>
+        <li><span>3</span><div><strong>Plan</strong><p>Produce an action list from local, remote, and baseline state. A dry run can stop here.</p></div></li>
+        <li><span>4</span><div><strong>Apply</strong><p>Transfer or merge the selected files, record counts and conflicts, and persist the new baseline.</p></div></li>
+      </ol>
+      <div class="report" aria-label="Example diagnostic report"><code>base=4112 local=4112 remote=4112<br>actions=0 conflicts=0<br>revisionMismatch=0</code></div>
+    </section>
+
     <section class="shell split">
       <div>
-        <p class="eyebrow">What this site does</p>
-        <h2>Documentation only</h2>
+        <p class="eyebrow">Project scope</p>
+        <h2>Documentation for a software integration</h2>
       </div>
-      <p>This public site explains the integration's purpose and data practices. It does not run the synchronization process, accept uploads, set analytics cookies, or collect visitor information.</p>
+      <div class="prose">
+        <p>This site documents architecture, OAuth scope, reconciliation behavior, and operational diagnostics for an Obsidian–Google Drive integration.</p>
+        <p>It does not execute sync jobs, accept uploads, set analytics cookies, or collect visitor information. OAuth credentials and Vault data are intentionally excluded from this public documentation repository.</p>
+      </div>
     </section>
   </main>
 
   <footer class="shell">
     <span>Obsidian Merge Sync</span>
     <span><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></span>
-    <span>Last updated: August 31, 2026</span>
+    <span>Last updated: September 1, 2026</span>
   </footer>
 </body>
 </html>
