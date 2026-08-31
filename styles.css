@@ -1,0 +1,71 @@
+:root {
+  color-scheme: dark;
+  --bg: #0d0d12;
+  --panel: #17161f;
+  --text: #f4f1fb;
+  --muted: #aaa5b8;
+  --line: #2e2b38;
+  --violet: #a98aff;
+  --violet-soft: #7f62d7;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: radial-gradient(circle at 50% -20%, #251b40 0, var(--bg) 40rem); color: var(--text); line-height: 1.65; }
+a { color: inherit; text-decoration-color: var(--violet-soft); text-underline-offset: .25em; }
+.shell { width: min(1080px, calc(100% - 40px)); margin-inline: auto; }
+
+.nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.brand { display: inline-flex; gap: 12px; align-items: center; font-weight: 760; text-decoration: none; letter-spacing: -.02em; }
+.mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: #120e1c; background: var(--violet); font-size: 19px; }
+nav { display: flex; gap: 24px; }
+nav a { color: var(--muted); text-decoration: none; font-size: 14px; }
+nav a:hover, nav a[aria-current="page"] { color: var(--text); }
+
+.hero { padding: 110px 0 82px; text-align: center; }
+.eyebrow { margin: 0 0 18px; color: var(--violet); text-transform: uppercase; letter-spacing: .16em; font-size: 12px; font-weight: 760; }
+h1 { max-width: 890px; margin: 0 auto; font-size: clamp(42px, 7vw, 82px); line-height: .98; letter-spacing: -.06em; }
+.lede { max-width: 700px; margin: 30px auto 0; color: var(--muted); font-size: clamp(18px, 2.4vw, 23px); }
+.flow { margin: 68px auto 0; display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 16px; max-width: 900px; }
+.node { padding: 22px 16px; background: rgba(23,22,31,.82); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 60px rgba(0,0,0,.18); }
+.node strong, .node span { display: block; }
+.node span { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.node.accent { border-color: var(--violet-soft); background: linear-gradient(145deg, #241d34, #17161f); }
+.arrow { color: var(--violet); font-size: 22px; }
+
+.panel { padding: 58px; border: 1px solid var(--line); border-radius: 28px; background: linear-gradient(145deg, rgba(25,23,34,.96), rgba(17,16,23,.96)); }
+h2 { margin: 0; font-size: clamp(28px, 4vw, 46px); line-height: 1.08; letter-spacing: -.04em; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 46px; }
+.facts article { padding-top: 22px; border-top: 1px solid var(--line); }
+.number { color: var(--violet); font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+h3 { margin: 14px 0 8px; font-size: 18px; }
+.facts p, .split > p, .document p { color: var(--muted); }
+code { color: #d8caff; font: .9em ui-monospace, SFMono-Regular, Menlo, monospace; }
+.split { display: grid; grid-template-columns: .8fr 1.2fr; gap: 80px; align-items: start; padding-block: 110px; }
+.split > p { margin: 0; font-size: 20px; }
+
+.document { max-width: 820px; padding: 96px 0 110px; }
+.document h1 { margin: 0; font-size: clamp(42px, 7vw, 70px); }
+.document .lede { margin: 26px 0 58px; }
+.document section { padding: 30px 0; border-top: 1px solid var(--line); }
+.document h2 { font-size: 26px; }
+.document section p { margin: 10px 0 0; }
+.updated { margin-top: 42px; font-size: 14px; }
+
+footer { min-height: 110px; display: flex; gap: 24px; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+
+@media (max-width: 720px) {
+  .nav { align-items: flex-start; padding-block: 18px; }
+  nav { gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+  .brand span:last-child { display: none; }
+  .hero { padding-top: 78px; }
+  .flow { grid-template-columns: 1fr; }
+  .arrow { transform: rotate(90deg); }
+  .panel { padding: 32px 24px; }
+  .facts, .split { grid-template-columns: 1fr; }
+  .split { gap: 30px; padding-block: 80px; }
+  footer { align-items: flex-start; flex-direction: column; padding-block: 30px; }
+}
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

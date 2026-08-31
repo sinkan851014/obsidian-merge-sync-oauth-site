@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Obsidian Merge Sync</title>
+  <meta name="description" content="A personal-use integration that synchronizes local Obsidian vaults through an app-created Google Drive folder.">
+  <meta property="og:title" content="Obsidian Merge Sync">
+  <meta property="og:description" content="Private sync between local Obsidian vaults and an app-created Google Drive folder.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://cooperhuang.is-a.dev/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian Merge Sync">
+  <meta name="twitter:description" content="Private sync between local Obsidian vaults and an app-created Google Drive folder.">
+  <meta name="twitter:image" content="https://cooperhuang.is-a.dev/og.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav shell">
+    <a class="brand" href="index.html" aria-label="Obsidian Merge Sync home">
+      <span class="mark" aria-hidden="true">↔</span>
+      <span>Obsidian Merge Sync</span>
+    </a>
+    <nav aria-label="Primary navigation">
+      <a href="#data-use">Data use</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero shell">
+      <p class="eyebrow">Personal-use integration</p>
+      <h1>Your notes stay between your devices and your Drive.</h1>
+      <p class="lede">Obsidian Merge Sync connects local Obsidian vaults through one folder created by the integration in the account owner's Google Drive.</p>
+      <div class="flow" aria-label="Sync flow">
+        <div class="node"><strong>Mac</strong><span>Local vault</span></div>
+        <span class="arrow" aria-hidden="true">↔</span>
+        <div class="node accent"><strong>Google Drive</strong><span>App-created folder</span></div>
+        <span class="arrow" aria-hidden="true">↔</span>
+        <div class="node"><strong>iPhone</strong><span>Local vault</span></div>
+      </div>
+    </section>
+
+    <section class="panel shell" id="data-use">
+      <div>
+        <p class="eyebrow">Narrow access by design</p>
+        <h2>Only the folder used for synchronization</h2>
+      </div>
+      <div class="facts">
+        <article>
+          <span class="number">01</span>
+          <h3>Limited permission</h3>
+          <p>The integration requests Google's <code>drive.file</code> scope, not access to every file in the account.</p>
+        </article>
+        <article>
+          <span class="number">02</span>
+          <h3>No developer server</h3>
+          <p>Note contents and OAuth credentials are not sent to a server operated by the developer.</p>
+        </article>
+        <article>
+          <span class="number">03</span>
+          <h3>User-controlled deletion</h3>
+          <p>Access can be revoked from the Google Account at any time, and synced files can be deleted from Drive by the account owner.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="shell split">
+      <div>
+        <p class="eyebrow">What this site does</p>
+        <h2>Documentation only</h2>
+      </div>
+      <p>This public site explains the integration's purpose and data practices. It does not run the synchronization process, accept uploads, set analytics cookies, or collect visitor information.</p>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <span>Obsidian Merge Sync</span>
+    <span><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></span>
+    <span>Last updated: August 31, 2026</span>
+  </footer>
+</body>
+</html>
